@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expo-Art | Government Science Laboratory</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #8a6e30;
+    --bg: #04070f;
+    --bg2: #080d1a;
+    --bg3: #0d1526;
+    --surface: #111928;
+    --surface2: #18243a;
+    --text: #e8e2d5;
+    --text-dim: #8a9ab5;
+    --phys: #4fc3f7;
+    --chem: #81c784;
+    --math: #ce93d8;
+    --bio: #ffb74d;
+    --border: rgba(201,168,76,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: .4;
+  }
+
+  /* ── STARFIELD ── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(to bottom, rgba(4,7,15,.95), transparent);
+    backdrop-filter: blur(2px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--gold);
+    letter-spacing: .08em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem; letter-spacing: .15em;
+    color: var(--text-dim); text-decoration: none;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: .7rem; letter-spacing: .3em;
+    color: var(--gold-dim); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .8s ease both;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900; line-height: .95;
+    color: var(--text);
+    animation: fadeUp .8s .15s ease both;
+  }
+  .hero-title .accent { color: var(--gold); }
+  .hero-sub {
+    font-size: 1.3rem; font-weight: 300; font-style: italic;
+    color: var(--text-dim);
+    max-width: 520px; margin: 1.8rem auto;
+    line-height: 1.7;
+    animation: fadeUp .8s .3s ease both;
+  }
+  .hero-stats {
+    display: flex; gap: 3rem;
+    margin-top: 2.5rem;
+    animation: fadeUp .8s .45s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem; font-weight: 700;
+    color: var(--gold);
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: .62rem; letter-spacing: .2em;
+    color: var(--text-dim); text-transform: uppercase;
+  }
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex; gap: 1rem;
+    animation: fadeUp .8s .6s ease both;
+  }
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem; letter-spacing: .15em; text-transform: uppercase;
+    padding: .85rem 2.2rem; cursor: pointer;
+    text-decoration: none; border: none;
+    transition: all .25s;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--bg); font-weight: 700;
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,.35); }
+  .btn-outline {
+    background: transparent;
+    color: var(--gold); border: 1px solid var(--gold);
+  }
+  .btn-outline:hover { background: rgba(201,168,76,.08); transform: translateY(-2px); }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    animation: fadeUp .8s .8s ease both;
+    font-family: 'Space Mono', monospace;
+    font-size: .6rem; letter-spacing: .2em; color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin: 0 auto 3rem; max-width: 900px; padding: 0 2rem;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-icon { color: var(--gold); font-size: 1.1rem; }
+
+  /* ── SECTION HEADER ── */
+  .section-header { text-align: center; margin-bottom: 3rem; }
+  .section-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: .8rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700; color: var(--text);
+  }
+
+  /* ── FILTER TABS ── */
+  #experiments { position: relative; z-index: 1; padding: 5rem 2rem 6rem; }
+  .filter-wrap {
+    display: flex; justify-content: center; gap: .6rem;
+    flex-wrap: wrap; margin-bottom: 3rem;
+  }
+  .filter-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+    padding: .55rem 1.4rem; cursor: pointer;
+    border: 1px solid transparent;
+    background: var(--surface); color: var(--text-dim);
+    transition: all .2s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--border); }
+  .filter-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 700; }
+  .filter-btn[data-field="physics"].active { background: var(--phys); border-color: var(--phys); }
+  .filter-btn[data-field="chemistry"].active { background: var(--chem); border-color: var(--chem); }
+  .filter-btn[data-field="mathematics"].active { background: var(--math); border-color: var(--math); }
+  .filter-btn[data-field="biology"].active { background: var(--bio); border-color: var(--bio); }
+
+  /* ── EXPERIMENT GRID ── */
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.5rem;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .exp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: transform .3s, box-shadow .3s, border-color .3s;
+    animation: fadeIn .5s ease both;
+  }
+  .exp-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .exp-card.hidden { display: none; }
+  .exp-anim-wrap {
+    height: 200px; position: relative; overflow: hidden;
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .field-tag {
+    position: absolute; top: .8rem; left: .8rem; z-index: 2;
+    font-family: 'Space Mono', monospace;
+    font-size: .58rem; letter-spacing: .15em; text-transform: uppercase;
+    padding: .3rem .7rem;
+  }
+  .tag-physics { background: rgba(79,195,247,.15); color: var(--phys); border: 1px solid rgba(79,195,247,.3); }
+  .tag-chemistry { background: rgba(129,199,132,.15); color: var(--chem); border: 1px solid rgba(129,199,132,.3); }
+  .tag-mathematics { background: rgba(206,147,216,.15); color: var(--math); border: 1px solid rgba(206,147,216,.3); }
+  .tag-biology { background: rgba(255,183,77,.15); color: var(--bio); border: 1px solid rgba(255,183,77,.3); }
+  .exp-num {
+    position: absolute; top: .8rem; right: .8rem; z-index: 2;
+    font-family: 'Space Mono', monospace;
+    font-size: .6rem; color: var(--text-dim);
+  }
+  .exp-body { padding: 1.4rem 1.5rem 1.6rem; }
+  .exp-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--text); margin-bottom: .5rem;
+    line-height: 1.3;
+  }
+  .exp-desc {
+    font-size: .9rem; line-height: 1.65;
+    color: var(--text-dim); font-weight: 300;
+  }
+  .exp-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1.1rem; padding-top: .9rem;
+    border-top: 1px solid var(--border);
+  }
+  .exp-view {
+    font-family: 'Space Mono', monospace;
+    font-size: .6rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--gold); cursor: pointer;
+    background: none; border: none;
+    transition: gap .2s;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .exp-view:hover { gap: .8rem; }
+  .exp-difficulty {
+    display: flex; gap: 3px;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--surface2);
+  }
+  .dot.on { background: var(--gold); }
+
+  /* ── MODAL ── */
+  #modal {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: rgba(4,7,15,.85);
+    backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+  }
+  #modal.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    max-width: 820px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    position: relative;
+    transform: translateY(30px);
+    transition: transform .3s;
+  }
+  #modal.open .modal-box { transform: translateY(0); }
+  .modal-anim {
+    height: 320px;
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .modal-body { padding: 2.5rem 3rem; }
+  .modal-tag { font-family: 'Space Mono', monospace; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700;
+    margin: .6rem 0 1.2rem;
+    color: var(--text);
+  }
+  .modal-text { font-size: 1rem; line-height: 1.8; color: var(--text-dim); font-weight: 300; }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; z-index: 10;
+    transition: background .2s;
+  }
+  .modal-close:hover { background: var(--gold); color: var(--bg); }
+  .modal-facts {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 1.8rem;
+  }
+  .fact-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1rem 1.2rem;
+  }
+  .fact-label {
+    font-family: 'Space Mono', monospace;
+    font-size: .58rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: .3rem;
+  }
+  .fact-val { font-size: 1rem; color: var(--text); }
+
+  /* ── ABOUT ── */
+  #about {
+    position: relative; z-index: 1;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6rem 2rem;
+  }
+  .about-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+  .about-label {
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 1.2rem;
+  }
+  .about-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem; font-weight: 700; line-height: 1.2;
+    color: var(--text); margin-bottom: 1.5rem;
+  }
+  .about-text { font-size: 1.05rem; line-height: 1.85; color: var(--text-dim); font-weight: 300; }
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .field-box:hover { transform: translateY(-3px); }
+  .field-box:nth-child(1) { border-top: 3px solid var(--phys); }
+  .field-box:nth-child(2) { border-top: 3px solid var(--chem); }
+  .field-box:nth-child(3) { border-top: 3px solid var(--math); }
+  .field-box:nth-child(4) { border-top: 3px solid var(--bio); }
+  .field-name {
+    font-family: 'Space Mono', monospace;
+    font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+    margin-bottom: .3rem;
+  }
+  .field-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700; color: var(--text);
+  }
+  .field-icon { font-size: 1.5rem; margin-bottom: .5rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    padding: 3rem 3rem 2rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 900; color: var(--gold);
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: .6rem; color: var(--text-dim);
+    letter-spacing: .1em;
+  }
+
+  /* ── CANVAS ANIMATIONS ── */
+  canvas { display: block; }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: .3; }
+    50% { opacity: 1; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .modal-body { padding: 1.8rem; }
+    .modal-facts { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.8rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Expo<span>-</span>Art</a>
+  <ul class="nav-links">
+    <li><a href="#experiments">Experiments</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#">Laboratory</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">Government Science Laboratory</p>
+  <h1 class="hero-title">Expo<span class="accent">-Art</span></h1>
+  <p class="hero-sub">An interactive gallery of fifty scientific experiments across physics, chemistry, mathematics, and biology — visualised through living animation.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">50</div><div class="stat-label">Experiments</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Fields</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Curiosity</div></div>
+  </div>
+  <div class="hero-cta">
+    <a class="btn btn-gold" href="#experiments">Explore Now</a>
+    <a class="btn btn-outline" href="#about">Learn More</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- EXPERIMENTS -->
+<section id="experiments">
+  <div class="section-header">
+    <p class="section-eyebrow">Interactive Visualisations</p>
+    <h2 class="section-title">The Experiment Collection</h2>
+  </div>
+  <div class="filter-wrap">
+    <button class="filter-btn active" data-field="all">All Fields</button>
+    <button class="filter-btn" data-field="physics">⚛ Physics</button>
+    <button class="filter-btn" data-field="chemistry">⚗ Chemistry</button>
+    <button class="filter-btn" data-field="mathematics">∑ Mathematics</button>
+    <button class="filter-btn" data-field="biology">🧬 Biology</button>
+  </div>
+  <div class="exp-grid" id="expGrid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div>
+      <p class="about-label">Our Mission</p>
+      <h2 class="about-title">Science, Made Visible</h2>
+      <p class="about-text">Expo-Art is the Government Laboratory's interactive portal for scientific literacy. Each visualisation is designed to transform abstract principles into tangible, beautiful experiences. From quantum phenomena to biological processes, we bring the invisible world to light.</p>
+    </div>
+    <div class="fields-grid">
+      <div class="field-box">
+        <div class="field-icon">⚛</div>
+        <div class="field-name" style="color:var(--phys)">Physics</div>
+        <div class="field-count">13</div>
+      </div>
+      <div class="field-box">
+        <div class="field-icon">⚗</div>
+        <div class="field-name" style="color:var(--chem)">Chemistry</div>
+        <div class="field-count">12</div>
+      </div>
+      <div class="field-box">
+        <div class="field-icon">∑</div>
+        <div class="field-name" style="color:var(--math)">Mathematics</div>
+        <div class="field-count">12</div>
+      </div>
+      <div class="field-box">
+        <div class="field-icon">🧬</div>
+        <div class="field-name" style="color:var(--bio)">Biology</div>
+        <div class="field-count">13</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Expo-Art</div>
+  <div class="footer-copy">© 2026 Government Science Laboratory · All rights reserved</div>
+</footer>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-anim" id="modalAnim"></div>
+    <div class="modal-body">
+      <div class="modal-tag" id="modalTag"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-text" id="modalText"></p>
+      <div class="modal-facts" id="modalFacts"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STARFIELD ──
+(function(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize(){ c.width = innerWidth; c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for(let i=0;i<180;i++) stars.push({
+    x: Math.random(), y: Math.random(),
+    r: Math.random()*1.2+.2, a: Math.random(),
+    s: Math.random()*.003+.001
+  });
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.a += s.s; if(s.a>1||s.a<0) s.s*=-1;
+      ctx.beginPath();
+      ctx.arc(s.x*c.width, s.y*c.height, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,190,160,${s.a*.6})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── EXPERIMENT DATA ──
+const experiments = [
+  // PHYSICS (13)
+  { id:1, field:'physics', title:'Pendulum Wave', desc:'Fifteen pendulums of varying lengths swing in perfect synchrony, creating mesmerising wave patterns that repeat every cycle.', formula:'T = 2π√(L/g)', difficulty:2, tag:'Mechanics', detail:'The pendulum wave demonstrates harmonic motion and superposition. Each pendulum has a slightly different period, creating emergent visual patterns from simple laws of physics.' },
+  { id:2, field:'physics', title:'Double-Slit Diffraction', desc:'A beam of light passing through two narrow slits produces an interference pattern — evidence of light\'s wave nature.', formula:'d·sin θ = mλ', difficulty:3, tag:'Optics', detail:'Wave-particle duality made visible. When electrons or photons pass through two slits, they interfere with themselves, creating bands of constructive and destructive interference.' },
+  { id:3, field:'physics', title:'Lenz\'s Law Ring Drop', desc:'A conducting ring falling through a magnetic field experiences a braking force — electromagnetic induction in action.', formula:'ε = -dΦ/dt', difficulty:2, tag:'Electromagnetism', detail:'As the ring moves through the magnetic field, a current is induced that opposes the change in flux. The resulting force slows the ring\'s descent noticeably.' },
+  { id:4, field:'physics', title:'Resonance & Chladni Figures', desc:'Sand on a vibrating metal plate organises into intricate geometric patterns at specific resonant frequencies.', formula:'f = v / λ', difficulty:2, tag:'Wave Mechanics', detail:'At resonant frequencies, standing waves form on the plate. Sand migrates to nodal lines — points of zero displacement — creating beautiful symmetric figures.' },
+  { id:5, field:'physics', title:'Projectile Motion', desc:'A projectile launched at an angle traces a perfect parabola, governed solely by gravity and initial velocity.', formula:'y = x·tan θ − gx²/2v₀²cos²θ', difficulty:1, tag:'Kinematics', detail:'Ignoring air resistance, horizontal velocity remains constant while vertical velocity changes due to gravity — producing a parabolic trajectory.' },
+  { id:6, field:'physics', title:'Magnetic Field Lines', desc:'Iron filings around a bar magnet reveal the invisible structure of a magnetic dipole field.', formula:'B = μ₀m/4πr³', difficulty:1, tag:'Magnetism', detail:'The field emerges from the alignment of magnetic domains. Field lines flow from north to south pole, density indicating field strength.' },
+  { id:7, field:'physics', title:'Photoelectric Effect', desc:'Photons striking a metal surface eject electrons only above a threshold frequency, confirming quantum theory.', formula:'Ek = hf − φ', difficulty:3, tag:'Quantum Physics', detail:'Einstein\'s Nobel Prize-winning explanation: light consists of discrete quanta. Below the threshold frequency, no electrons are emitted regardless of intensity.' },
+  { id:8, field:'physics', title:'Doppler Effect', desc:'Sound waves compress ahead of a moving source and expand behind it, creating frequency shifts detectable by observers.', formula:'f\' = f(v±v₀)/(v∓vs)', difficulty:2, tag:'Wave Physics', detail:'The Doppler effect explains why ambulance sirens change pitch as they pass. The same principle is used in radar, astronomy, and medical ultrasound.' },
+  { id:9, field:'physics', title:'Standing Waves on String', desc:'A vibrating string produces stationary wave patterns with fixed nodes and antinodes at harmonic frequencies.', formula:'fₙ = n·v/2L', difficulty:2, tag:'Acoustics', detail:'When wave frequency matches a natural mode, superposition of incident and reflected waves creates a standing wave — the basis of all stringed instruments.' },
+  { id:10, field:'physics', title:'Brownian Motion', desc:'Pollen grains suspended in water undergo random, jittery movement due to molecular collisions — the visible dance of atoms.', formula:'⟨x²⟩ = 2Dt', difficulty:2, tag:'Statistical Physics', detail:'Einstein\'s 1905 paper on Brownian motion provided compelling evidence for the existence of atoms and molecules. The mean square displacement grows linearly with time.' },
+  { id:11, field:'physics', title:'Ohm\'s Law Circuit', desc:'Current through a conductor is proportional to the applied voltage — the most fundamental relationship in circuit theory.', formula:'V = IR', difficulty:1, tag:'Electrics', detail:'By varying resistance and voltage in a simple circuit, the linear relationship between current and voltage becomes immediately clear, forming the backbone of electronics.' },
+  { id:12, field:'physics', title:'Black Body Radiation', desc:'A heated object emits electromagnetic radiation whose spectrum shifts towards shorter wavelengths as temperature rises.', formula:'λ_max = b/T', difficulty:3, tag:'Thermodynamics', detail:'Planck\'s black body curve solved the ultraviolet catastrophe and launched quantum mechanics. The peak wavelength shifts with temperature according to Wien\'s Displacement Law.' },
+  { id:13, field:'physics', title:'Gravitational Lensing', desc:'Massive objects bend spacetime, causing light from distant stars to curve around them — a direct test of General Relativity.', formula:'θ = 4GM/rc²', difficulty:3, tag:'Relativity', detail:'Confirmed during the 1919 solar eclipse, gravitational lensing is now a powerful tool for detecting dark matter and observing distant galaxies.' },
+
+  // CHEMISTRY (12)
+  { id:14, field:'chemistry', title:'Reaction Kinetics', desc:'The rate at which reactants transform into products, influenced by concentration, temperature, and catalysts.', formula:'r = k[A]ⁿ[B]ᵐ', difficulty:2, tag:'Kinetics', detail:'The Arrhenius equation shows how rate constants vary with temperature. Catalysts lower activation energy, dramatically speeding reactions without being consumed.' },
+  { id:15, field:'chemistry', title:'Titration Curve', desc:'A base is added drop by drop to an acid; pH surges dramatically at the equivalence point, revealed by indicator dye.', formula:'pH = pKa + log([A⁻]/[HA])', difficulty:2, tag:'Acid-Base', detail:'The S-shaped titration curve shows the buffering region and sharp equivalence point. Henderson-Hasselbalch equation governs behaviour in the buffer zone.' },
+  { id:16, field:'chemistry', title:'Electrolysis of Water', desc:'An electric current splits water into hydrogen and oxygen gas — stored energy made visible as rising bubbles.', formula:'2H₂O → 2H₂ + O₂', difficulty:1, tag:'Electrochemistry', detail:'Hydrogen forms at the cathode, oxygen at the anode, in a 2:1 volume ratio. This clean hydrogen production is central to green energy research.' },
+  { id:17, field:'chemistry', title:'Le Chatelier\'s Principle', desc:'When a system at equilibrium is disturbed, it shifts to counteract the disturbance — chemical self-regulation.', formula:'Kc = [C]c[D]d / [A]a[B]b', difficulty:2, tag:'Equilibrium', detail:'Adding reactants, changing temperature, or altering pressure all shift equilibrium. The cobalt chloride colour change is a classroom classic illustration.' },
+  { id:18, field:'chemistry', title:'Molecular Orbital Theory', desc:'Atomic orbitals combine to form bonding and antibonding molecular orbitals, explaining chemical bond strength.', formula:'Ψ_bond = φ_A + φ_B', difficulty:3, tag:'Quantum Chemistry', detail:'MO theory explains why O₂ is paramagnetic and why bond order determines stability. σ and π bonds arise naturally from orbital symmetry.' },
+  { id:19, field:'chemistry', title:'Chromatography', desc:'A mixture separates as components travel through a stationary phase at different speeds, producing distinct bands.', formula:'Rf = d_substance / d_solvent', difficulty:1, tag:'Separation', detail:'The Rf value is characteristic for each substance under given conditions. Paper, TLC, HPLC, and gas chromatography all share the same fundamental principle.' },
+  { id:20, field:'chemistry', title:'Galvanic Cell', desc:'Two half-reactions separated by a salt bridge spontaneously generate electrical current from chemical potential.', formula:'E_cell = E_cat − E_an', difficulty:2, tag:'Electrochemistry', detail:'The zinc-copper Daniell cell converts chemical energy to electricity. The standard reduction potentials determine the cell\'s electromotive force.' },
+  { id:21, field:'chemistry', title:'Crystallisation', desc:'Dissolved ions arrange into precise geometric lattices as a solution cools — order emerging from chaos.', formula:'ΔG = ΔH − TΔS', difficulty:2, tag:'Thermochemistry', detail:'Crystal growth is driven by the minimisation of Gibbs free energy. The lattice energy of ionic crystals is enormous, explaining their high melting points.' },
+  { id:22, field:'chemistry', title:'Osmosis & Osmotic Pressure', desc:'Water moves across a semipermeable membrane from low to high solute concentration, building measurable pressure.', formula:'π = iMRT', difficulty:2, tag:'Physical Chemistry', detail:'Osmosis is fundamental to cell function and desalination. Van\'t Hoff\'s equation quantifies osmotic pressure — crucial for calculating colligative properties.' },
+  { id:23, field:'chemistry', title:'Catalyst Surface Reaction', desc:'A platinum surface breaks down hydrogen peroxide into water and oxygen at room temperature — heterogeneous catalysis.', formula:'Ea (cat) < Ea (uncat)', difficulty:2, tag:'Catalysis', detail:'Surface catalysts work by adsorbing reactants, weakening bonds, and providing an alternative reaction pathway. This underpins the catalytic converter in cars.' },
+  { id:24, field:'chemistry', title:'Nuclear Decay Chain', desc:'Unstable nuclei emit alpha, beta, or gamma radiation in a characteristic sequence until a stable isotope is reached.', formula:'N(t) = N₀e^{-λt}', difficulty:3, tag:'Nuclear Chemistry', detail:'Uranium-238 undergoes 14 decay steps before reaching stable lead-206. Half-lives range from microseconds to billions of years across the chain.' },
+  { id:25, field:'chemistry', title:'Flame Test Spectroscopy', desc:'Each element emits a unique spectrum of coloured light when heated — a chemical fingerprint readable from space.', formula:'ΔE = hf = hc/λ', difficulty:1, tag:'Spectroscopy', detail:'Electrons excited by heat fall back to ground state, releasing photons at specific wavelengths. Sodium gives yellow, copper gives green, lithium gives red.' },
+
+  // MATHEMATICS (12)
+  { id:26, field:'mathematics', title:'Fourier Transform', desc:'Any periodic signal decomposes into a sum of sinusoidal waves — the mathematical bridge between time and frequency.', formula:'F(ω) = ∫f(t)e^{-iωt}dt', difficulty:3, tag:'Analysis', detail:'The Fast Fourier Transform algorithm is one of the most important in computing. It underlies audio processing, image compression, and MRI scanning.' },
+  { id:27, field:'mathematics', title:'Prime Number Spiral', desc:'Plotting integers in an Ulam spiral reveals unexpected diagonal alignments of prime numbers — a mystery of number theory.', formula:'p ~ n ln(n)', difficulty:2, tag:'Number Theory', detail:'The Ulam spiral, discovered by Stanisław Ulam during a boring meeting, shows that primes have non-random geometric structure whose explanation remains elusive.' },
+  { id:28, field:'mathematics', title:'Euler\'s Identity', desc:'Five fundamental constants unite in one elegant equation, described by Feynman as the most beautiful in mathematics.', formula:'e^{iπ} + 1 = 0', difficulty:2, tag:'Complex Analysis', detail:'Euler\'s identity connects the additive identity (0), multiplicative identity (1), π, e, and i in a single relation. It emerges naturally from the Taylor series.' },
+  { id:29, field:'mathematics', title:'Mandelbrot Set', desc:'A simple iterative complex function generates infinitely complex fractal boundaries — self-similarity at every scale.', formula:'zₙ₊₁ = zₙ² + c', difficulty:2, tag:'Fractals', detail:'The boundary of the Mandelbrot set is infinitely complex. Zooming in reveals ever-more-intricate structures, with miniature copies of the whole set at every scale.' },
+  { id:30, field:'mathematics', title:'Fibonacci & Golden Ratio', desc:'Each term is the sum of the two preceding — a sequence whose ratios converge to φ and appear throughout nature.', formula:'φ = (1+√5)/2 ≈ 1.618', difficulty:1, tag:'Number Theory', detail:'The golden ratio appears in sunflower seed patterns, nautilus shells, and Renaissance art. Fibonacci numbers encode the most efficient packing in nature.' },
+  { id:31, field:'mathematics', title:'Monte Carlo Integration', desc:'Random sampling estimates the area under complex curves — probability as a computational tool.', formula:'I ≈ (b-a)·(1/N)∑f(xᵢ)', difficulty:2, tag:'Probability', detail:'By randomly sampling points and checking how many fall under a curve, complex integrals can be estimated to any desired precision given enough samples.' },
+  { id:32, field:'mathematics', title:'Gaussian Distribution', desc:'The bell curve describes the distribution of independent random variables — the central limit theorem in action.', formula:'f(x) = e^{-(x-μ)²/2σ²}/σ√2π', difficulty:2, tag:'Statistics', detail:'The Central Limit Theorem states that sums of independent random variables converge to the Gaussian. It is the most important result in probability theory.' },
+  { id:33, field:'mathematics', title:'Bezier Curves', desc:'Smooth curves defined by control points — the mathematical heart of modern computer graphics and typography.', formula:'B(t) = ∑C(n,k)tᵏ(1-t)^{n-k}Pₖ', difficulty:2, tag:'Geometry', detail:'Cubic Bézier curves, controlled by four points, define every character in digital fonts. The same mathematics curves roads, animations, and spacecraft trajectories.' },
+  { id:34, field:'mathematics', title:'Eigenvalues & PCA', desc:'Principal Component Analysis finds the axes of greatest variance in high-dimensional data — linear algebra at work.', formula:'Av = λv', difficulty:3, tag:'Linear Algebra', detail:'Eigenvectors of the covariance matrix point along principal components. PCA reduces dimensionality while preserving maximal variance — fundamental to data science.' },
+  { id:35, field:'mathematics', title:'Taylor Series Expansion', desc:'Any smooth function approximated as an infinite sum of polynomial terms — a local portrait of global behaviour.', formula:'f(x) = ∑f⁽ⁿ⁾(a)/n! (x-a)ⁿ', difficulty:2, tag:'Calculus', detail:'Taylor series underlie numerical computation, physics approximations, and the derivation of Euler\'s identity. The error in truncating is bounded by the Lagrange remainder.' },
+  { id:36, field:'mathematics', title:'Game Theory — Nash Equilibrium', desc:'In a strategic game, a Nash equilibrium is a state where no player benefits from unilateral deviation.', formula:'∀i: uᵢ(sᵢ*,s₋ᵢ*) ≥ uᵢ(sᵢ,s₋ᵢ*)', difficulty:3, tag:'Game Theory', detail:'Proven by John Nash in 1950, every finite game has at least one Nash equilibrium. It forms the cornerstone of modern economic theory and evolutionary biology.' },
+  { id:37, field:'mathematics', title:'Topology — Möbius Strip', desc:'A surface with only one side and one edge — topology reveals properties unchanged by continuous deformation.', formula:'χ = V − E + F', difficulty:2, tag:'Topology', detail:'The Möbius strip defies intuition: an ant walking on it traverses both "sides" without crossing an edge. Euler characteristic classifies surfaces topologically.' },
+
+  // BIOLOGY (13)
+  { id:38, field:'biology', title:'DNA Replication', desc:'A double helix unzips and each strand serves as a template — two identical molecules from one, with stunning fidelity.', formula:'Error rate < 10⁻⁹', difficulty:2, tag:'Molecular Biology', detail:'DNA polymerase III copies DNA at ~1000 bases per second with a proofreading mechanism. The semi-conservative model was confirmed by the Meselson-Stahl experiment.' },
+  { id:39, field:'biology', title:'Action Potential', desc:'A nerve impulse travels along an axon as a wave of ion exchange — the electrical language of the brain.', formula:'Nernst: E = RT/zF ln([ion]out/[ion]in)', difficulty:3, tag:'Neuroscience', detail:'Sodium ions rush in to depolarise the membrane; potassium ions rush out to repolarise it. The all-or-nothing signal travels at speeds up to 120 m/s in myelinated fibres.' },
+  { id:40, field:'biology', title:'Enzyme Kinetics', desc:'Enzyme catalysis follows a precise curve — reaction rate saturates as substrate concentration increases.', formula:'v = Vmax[S]/(Km+[S])', difficulty:2, tag:'Biochemistry', detail:'The Michaelis-Menten equation describes how enzymes bind substrates. Km and Vmax characterise every enzyme; inhibitors shift these parameters in distinct ways.' },
+  { id:41, field:'biology', title:'Photosynthesis', desc:'Chlorophyll captures sunlight and splits water, converting CO₂ into glucose — the engine of almost all life on Earth.', formula:'6CO₂+6H₂O+light→C₆H₁₂O₆+6O₂', difficulty:2, tag:'Plant Biology', detail:'The light-dependent reactions occur in the thylakoid; the Calvin cycle in the stroma. The Z-scheme of electron transport drives ATP and NADPH synthesis.' },
+  { id:42, field:'biology', title:'Hardy-Weinberg Equilibrium', desc:'Allele frequencies in a large population remain constant across generations unless evolutionary forces act.', formula:'p² + 2pq + q² = 1', difficulty:2, tag:'Genetics', detail:'The Hardy-Weinberg principle is the null model of population genetics. Deviations from equilibrium reveal evolution, non-random mating, or population bottlenecks.' },
+  { id:43, field:'biology', title:'Cell Division — Mitosis', desc:'One cell divides into two genetically identical daughters through a precise choreography of chromosome separation.', formula:'G₁ → S → G₂ → M', difficulty:1, tag:'Cell Biology', detail:'The cell cycle is tightly regulated by cyclins and cyclin-dependent kinases. Checkpoints ensure DNA replication is complete and chromosomes properly aligned before division.' },
+  { id:44, field:'biology', title:'Membrane Potential', desc:'Ionic concentration gradients across cell membranes create voltage — the electrical basis of all cellular signalling.', formula:'Vm = -70 mV at rest', difficulty:2, tag:'Physiology', detail:'The sodium-potassium pump maintains concentration gradients that store potential energy. Ion channels selectively opened by stimuli convert this energy into electrical signals.' },
+  { id:45, field:'biology', title:'Lotka-Volterra Predator-Prey', desc:'Predator and prey populations oscillate in coupled cycles — mathematical ecology distilled to two equations.', formula:'dx/dt = αx−βxy, dy/dt = δxy−γy', difficulty:3, tag:'Ecology', detail:'The Lotka-Volterra model predicts stable oscillations where prey peaks precede predator peaks. It was inspired by observations of fish populations in the Adriatic Sea.' },
+  { id:46, field:'biology', title:'CRISPR Gene Editing', desc:'A guide RNA directs Cas9 protein to a precise genomic location, enabling accurate cutting and editing of DNA.', formula:'PAM: 5\'-NGG-3\'', difficulty:3, tag:'Biotechnology', detail:'The guide RNA is complementary to the target DNA. After Cas9 cuts, cells repair via NHEJ (causing mutations) or HDR (inserting precise sequences), enabling gene therapy.' },
+  { id:47, field:'biology', title:'Circadian Rhythm', desc:'An internal molecular clock drives ~24-hour oscillations in physiology via a transcription-translation feedback loop.', formula:'T ≈ 24 h', difficulty:2, tag:'Chronobiology', detail:'The CLOCK-BMAL1 complex activates Period and Cryptochrome genes; their proteins inhibit their own transcription. This negative feedback loop maintains the ~24 h period.' },
+  { id:48, field:'biology', title:'Alveolar Gas Exchange', desc:'Oxygen and CO₂ diffuse across the thin alveolar membrane, driven by partial pressure gradients.', formula:'Fick: J = DA(ΔC/Δx)', difficulty:1, tag:'Physiology', detail:'The enormous surface area (~70 m²) and thin membrane (~0.5 µm) of the lungs maximise gas exchange. Fick\'s law quantifies the diffusion rate.' },
+  { id:49, field:'biology', title:'Protein Folding', desc:'A linear amino acid chain spontaneously folds into a precise three-dimensional structure that determines its function.', formula:'ΔG_fold = ΔH − TΔS', difficulty:3, tag:'Biophysics', detail:'The energy landscape of protein folding has a funnel shape. Hydrophobic collapse and hydrogen bonding drive folding; misfolding leads to diseases like Alzheimer\'s.' },
+  { id:50, field:'biology', title:'Immune Response Cascade', desc:'A pathogen triggers a cascade of cellular and molecular events — innate first, adaptive second — to neutralise the threat.', formula:'clonal expansion: N(t) = N₀·2^{t/τ}', difficulty:2, tag:'Immunology', detail:'Antigen presentation by dendritic cells activates T and B lymphocytes. The adaptive response takes days but generates immunological memory for faster future responses.' },
+];
+
+// ── FIELD COLOURS ──
+const fieldColor = { physics:'#4fc3f7', chemistry:'#81c784', mathematics:'#ce93d8', biology:'#ffb74d' };
+
+// ── RENDER CANVAS ANIMATION ──
+function makeAnimation(field, canvas, large=false) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  let frame = 0;
+  const color = fieldColor[field];
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#080d1a';
+    ctx.fillRect(0,0,W,H);
+
+    if(field === 'physics') {
+      // Sine wave
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = large ? 2.5 : 1.8;
+      for(let x=0;x<W;x++){
+        const y = H/2 + Math.sin((x/W)*Math.PI*4 + frame*.04)*H*.3;
+        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      // Second wave
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(79,195,247,0.35)';
+      for(let x=0;x<W;x++){
+        const y = H/2 + Math.sin((x/W)*Math.PI*4 + frame*.04 + Math.PI)*H*.2;
+        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      // Particle
+      const px = (frame*2.5) % W;
+      const py = H/2 + Math.sin((px/W)*Math.PI*4 + frame*.04)*H*.3;
+      ctx.beginPath();
+      ctx.arc(px,py,large?6:4,0,Math.PI*2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    else if(field === 'chemistry') {
+      // Hexagonal lattice
+      const s = large ? 40 : 28;
+      const rows = Math.ceil(H/s)+2, cols = Math.ceil(W/s/0.866)+2;
+      ctx.strokeStyle = color; ctx.lineWidth = 1;
+      ctx.globalAlpha = .5;
+      for(let r=-1;r<rows;r++) for(let c=-1;c<cols;c++){
+        const x = c*s*1.732 + (r%2)*s*0.866 + (frame*.4 % (s*1.732));
+        const y = r*s*1.5;
+        for(let i=0;i<6;i++){
+          const a1 = (Math.PI/3)*i + frame*.008;
+          const a2 = (Math.PI/3)*(i+1) + frame*.008;
+          ctx.beginPath();
+          ctx.moveTo(x+Math.cos(a1)*s*.45, y+Math.sin(a1)*s*.45);
+          ctx.lineTo(x+Math.cos(a2)*s*.45, y+Math.sin(a2)*s*.45);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      // Bubbles
+      for(let i=0;i<8;i++){
+        const bx = ((i*137 + frame*.8) % W);
+        const by = H - ((frame*(.8+i*.1) + i*50) % (H+40));
+        const br = 3+i*2;
+        ctx.beginPath();
+        ctx.arc(bx,by,br,0,Math.PI*2);
+        ctx.strokeStyle = color; ctx.lineWidth=1;
+        ctx.globalAlpha = .7;
+        ctx.stroke(); ctx.globalAlpha=1;
+      }
+    }
+
+    else if(field === 'mathematics') {
+      // Lissajous
+      ctx.beginPath();
+      ctx.strokeStyle = color; ctx.lineWidth = large?2:1.5;
+      const pts = 500;
+      for(let i=0;i<pts;i++){
+        const t = (i/pts)*Math.PI*2;
+        const x = W/2 + Math.sin(3*t + frame*.02)*W*.38;
+        const y = H/2 + Math.sin(2*t)*H*.38;
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      // Glowing dot on curve
+      const t0 = (frame*.015) % (Math.PI*2);
+      const dx = W/2 + Math.sin(3*t0)*W*.38;
+      const dy = H/2 + Math.sin(2*t0)*H*.38;
+      const grd = ctx.createRadialGradient(dx,dy,0,dx,dy,12);
+      grd.addColorStop(0,'white'); grd.addColorStop(1,'transparent');
+      ctx.beginPath(); ctx.arc(dx,dy,12,0,Math.PI*2);
+      ctx.fillStyle=grd; ctx.fill();
+    }
+
+    else if(field === 'biology') {
+      // DNA double helix
+      const cx = W/2;
+      ctx.lineWidth = large?2:1.5;
+      const turns = 3, amp = large?W*.18:W*.2;
+      for(let strand=0;strand<2;strand++){
+        ctx.beginPath();
+        ctx.strokeStyle = strand===0 ? color : 'rgba(255,183,77,0.45)';
+        for(let i=0;i<=100;i++){
+          const t = i/100;
+          const y = t*H;
+          const phase = strand===0 ? 0 : Math.PI;
+          const x = cx + Math.sin(t*Math.PI*2*turns + phase + frame*.03)*amp;
+          i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+      // Base pairs (rungs)
+      for(let i=0;i<=20;i++){
+        const t = i/20;
+        const y = t*H;
+        const phase1 = frame*.03;
+        const x1 = cx + Math.sin(t*Math.PI*2*turns + phase1)*amp;
+        const x2 = cx + Math.sin(t*Math.PI*2*turns + Math.PI + phase1)*amp;
+        ctx.beginPath();
+        ctx.moveTo(x1,y); ctx.lineTo(x2,y);
+        ctx.strokeStyle = 'rgba(255,183,77,0.3)';
+        ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+
+    frame++;
+    return requestAnimationFrame(draw);
+  }
+  return draw();
+}
+
+// ── BUILD GRID ──
+const grid = document.getElementById('expGrid');
+let activeAnims = [];
+
+experiments.forEach(exp => {
+  const card = document.createElement('div');
+  card.className = 'exp-card';
+  card.dataset.field = exp.field;
+
+  const dots = [1,2,3].map(d=>`<span class="dot${d<=exp.difficulty?' on':''}"></span>`).join('');
+
+  card.innerHTML = `
+    <div class="exp-anim-wrap">
+      <canvas width="310" height="200"></canvas>
+      <span class="field-tag tag-${exp.field}">${exp.field}</span>
+      <span class="exp-num">#${String(exp.id).padStart(2,'0')}</span>
+    </div>
+    <div class="exp-body">
+      <div class="exp-title">${exp.title}</div>
+      <div class="exp-desc">${exp.desc}</div>
+      <div class="exp-footer">
+        <button class="exp-view">View Details →</button>
+        <div class="exp-difficulty">${dots}</div>
+      </div>
+    </div>`;
+
+  grid.appendChild(card);
+
+  // Start animation on canvas
+  const canvas = card.querySelector('canvas');
+  const animId = makeAnimation(exp.field, canvas);
+  activeAnims.push(animId);
+
+  // Click opens modal
+  card.addEventListener('click', () => openModal(exp));
+});
+
+// ── FILTER ──
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const field = btn.dataset.field;
+    document.querySelectorAll('.exp-card').forEach(c => {
+      c.classList.toggle('hidden', field!=='all' && c.dataset.field!==field);
+    });
+  });
+});
+
+// ── MODAL ──
+let modalAnim = null;
+function openModal(exp) {
+  const modal = document.getElementById('modal');
+  document.getElementById('modalTag').textContent = exp.field.toUpperCase() + ' · ' + exp.tag;
+  document.getElementById('modalTag').style.color = fieldColor[exp.field];
+  document.getElementById('modalTitle').textContent = exp.title;
+  document.getElementById('modalText').textContent = exp.detail;
+  document.getElementById('modalFacts').innerHTML = `
+    <div class="fact-box"><div class="fact-label">Key Formula</div><div class="fact-val" style="font-family:'Space Mono',monospace;font-size:.85rem">${exp.formula}</div></div>
+    <div class="fact-box"><div class="fact-label">Difficulty</div><div class="fact-val">${['','Introductory','Intermediate','Advanced'][exp.difficulty]}</div></div>
+    <div class="fact-box"><div class="fact-label">Field</div><div class="fact-val" style="color:${fieldColor[exp.field]}">${exp.field.charAt(0).toUpperCase()+exp.field.slice(1)}</div></div>
+    <div class="fact-box"><div class="fact-label">Experiment No.</div><div class="fact-val">#${String(exp.id).padStart(2,'0')}</div></div>
+  `;
+  // Large canvas
+  const animDiv = document.getElementById('modalAnim');
+  animDiv.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.width = 820; canvas.height = 320;
+  animDiv.appendChild(canvas);
+  if(modalAnim) cancelAnimationFrame(modalAnim);
+  modalAnim = makeAnimation(exp.field, canvas, true);
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal')) closeModal(); });
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+  if(modalAnim) { cancelAnimationFrame(modalAnim); modalAnim=null; }
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
